@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex">
+  <title>Microlensing Benchmark · Keming Zhang</title>
+  <meta name="description" content="Evaluating AI agents on recovering a lens system from its light curve—a nonlinear inverse problem with a known forward model and a rugged fitting landscape with many local minima, scaled up to seven lenses.">
+  <link rel="shortcut icon" href="/assets/img/profile.jpg">
+  <link rel="stylesheet" href="style.css?v=81235496">
+  <script src="scores.js?v=18684f5a" defer></script>
+  <script src="progress.js?v=79b076a0" defer></script>
+  <script src="figure.js?v=b1323ee2" defer></script>
+  <script src="binary-explorer.js?v=fdddf24f" defer></script>
+  <script src="app.js?v=21e3187f" defer></script>
+</head>
+<body>
+  <header class="mast">
+    <nav class="wrap nav" aria-label="Main navigation">
+      <a class="name" href="/"><strong>Keming</strong> Zhang</a>
+      <div class="navlinks">
+        <button id="theme-toggle" type="button" aria-label="Change color theme" title="Change color theme">◐</button>
+      </div>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <h1 id="title">Microlensing Benchmark (preview)</h1>
+      <p>Evaluating AI agents on recovering a lens system from its light curve: a nonlinear inverse problem with a known forward model and a rugged fitting landscape with many local minima.</p>
+      <p>New to microlensing? Start in the <a href="#binary-explorer">Playground</a> to try fitting a light curve yourself.</p>
+    </section>
+    <div id="benchmarks" class="tabs" role="group" aria-label="Choose a benchmark or playground">
+      <div class="intro-group" role="group" aria-labelledby="intro-label">
+        <span id="intro-label" class="tier-label">Introduction</span>
+        <button type="button" id="binary-explorer-tab" aria-controls="binary-explorer" aria-pressed="false" hidden>Playground <span>try fitting</span></button>
+      </div>
+      <div class="tier-group" role="group" aria-labelledby="individual-label">
+        <span id="individual-label" class="tier-label">One at a time</span>
+        <button type="button" data-id="combined-abc" aria-pressed="false">Tier 1 <span>3–4 lenses</span></button>
+        <button type="button" data-id="higher-lens" aria-pressed="false">Tier 2 <span>6–7 lenses</span></button>
+      </div>
+      <div class="tier-group" role="group" aria-labelledby="batch-label">
+        <span id="batch-label" class="tier-label">Batch</span>
+        <button type="button" data-id="binary-batch" aria-pressed="false">Tier 1 <span>2 lenses</span></button>
+        <button type="button" data-id="batch" aria-pressed="false">Tier 2 <span>4 lenses</span></button>
+      </div>
+    </div>
+    <section id="binary-explorer" aria-labelledby="binary-explorer-title" hidden>
+      <h2 id="binary-explorer-title">Gravitational microlensing</h2>
+      <p class="binary-intro">As a background star moves behind foreground stars or planets, their gravity bends its light and temporarily brightens it. With two or more lenses, sharp brightness spikes occur whenever the source crosses closed high-magnification curves called caustics. Small changes in lens geometry reshape those caustics and shift the crossings, creating a rugged χ² surface full of deep local minima—even for the two-lens case below, before scaling to the 3–7 lens systems on the leaderboard.</p>
+      <h3 class="binary-example-heading">Two-body lens: a binary star system</h3>
+      <p class="subheading">Adjust the lens separation s, mass ratio q, trajectory angle α, and impact parameter u<sub>0</sub> to match the simulated brightness measurements and bring χ² / N close to 1.</p>
+      <p id="binary-status" role="status" hidden></p>
+      <div id="binary-data" hidden>
+        <div class="binary-controls">
+          <label for="binary-log-s">log<sub>10</sub> s <output id="binary-log-s-value" for="binary-log-s"></output>
+            <input id="binary-log-s" type="range" aria-label="Log separation">
+          </label>
+          <label for="binary-log-q">log<sub>10</sub> q <output id="binary-log-q-value" for="binary-log-q"></output>
+            <input id="binary-log-q" type="range" aria-label="Log mass ratio">
+          </label>
+          <label for="binary-alpha">α <output id="binary-alpha-value" for="binary-alpha"></output>
+            <input id="binary-alpha" type="range" aria-label="Trajectory angle">
+          </label>
+          <label for="binary-u0">u<sub>0</sub> <output id="binary-u0-value" for="binary-u0"></output>
+            <input id="binary-u0" type="range" aria-label="Impact parameter">
+          </label>
+        </div>
+        <div class="binary-fit-controls">
+          <span>χ² / N <strong id="binary-fit-score"></strong></span>
+          <div class="binary-fit-actions">
+            <button id="binary-answer" type="button">Show true answer</button>
+          </div>
+        </div>
+        <div id="binary-crossings" class="binary-crossings"></div>
+        <p class="footnote">Hover over the light curve to follow the source. Source size and time scale are fixed.</p>
+        <div class="binary-plots">
+          <figure>
+            <figcaption>Caustics and source path</figcaption>
+            <div id="binary-map" role="img"></div>
+            <div class="legend"><span><i class="line binary-caustic-key"></i> Caustic</span><span><i class="line binary-track-key"></i> Source path</span><span><i class="point binary-lens-key"></i> Lens positions</span></div>
+          </figure>
+          <figure>
+            <figcaption class="playground-curve-caption">Light curve <span id="binary-readout" class="curve-readout"></span></figcaption>
+            <div id="binary-curve" role="img"></div>
+            <div class="legend"><span><i class="point"></i> Simulated measurements</span><span><i class="line"></i> Trial fit</span></div>
+          </figure>
+          <figure>
+            <figcaption>Likelihood slice</figcaption>
+            <div id="binary-likelihood">Loading likelihood…</div>
+            <p class="footnote">The ring marks the trial fit. The surface follows the α and u<sub>0</sub> sliders.</p>
+          </figure>
+        </div>
+      </div>
+      <section id="planet-illustration" aria-labelledby="planet-illustration-title" hidden>
+        <h3 id="planet-illustration-title">Three-body lens: the same binary star plus a planet</h3>
+        <p class="binary-intro">Adding another lens introduces three more parameters—two position coordinates and a mass ratio—so a fixed-density grid search scales exponentially with lens count while the global minimum stays confined to a narrow basin.</p>
+        <p class="binary-intro">In the planetary mass-ratio regime, however, the added perturbation is often localized enough for superposition to hold: the dominant binary can be fit first and the planet located sequentially from the remaining anomaly, bringing search volume toward linear scaling with the number of lenses.</p>
+        <p class="subheading">A planet with 0.2% of the primary’s mass produces a separate brightening near day 17 as the source crosses its caustic. Adjust the planet’s separation, mass ratio, and position angle to match the simulated measurements.</p>
+        <div class="binary-controls planet-controls">
+          <label for="planet-log-s">log<sub>10</sub> s<sub>p</sub> <output id="planet-log-s-value" for="planet-log-s"></output>
+            <input id="planet-log-s" type="range" aria-label="Log planet separation">
+          </label>
+          <label for="planet-log-q">log<sub>10</sub> q<sub>p</sub> <output id="planet-log-q-value" for="planet-log-q"></output>
+            <input id="planet-log-q" type="range" aria-label="Log planet mass ratio">
+          </label>
+          <label for="planet-angle">Planet PA φ<sub>p</sub> <output id="planet-angle-value" for="planet-angle"></output>
+            <input id="planet-angle" type="range" aria-label="Planet position angle">
+          </label>
+        </div>
+        <div class="binary-fit-controls">
+          <span>χ² / N <strong id="planet-fit-score"></strong></span>
+          <span id="planet-status" class="subheading" role="status" hidden></span>
+          <div class="binary-fit-actions"><button id="planet-answer" type="button">Show true answer</button></div>
+        </div>
+        <div id="planet-crossings" class="binary-crossings"></div>
+        <div class="binary-plots">
+          <figure>
+            <figcaption>Caustics and source path</figcaption>
+            <div id="planet-map" role="img" aria-label="Caustics and source path for two lenses plus a planet"></div>
+            <div class="legend"><span><i class="line"></i> Caustic</span><span><i class="line binary-track-key"></i> Source path</span><span><i class="point binary-lens-key"></i> Original lenses</span><span><i class="point planet-lens-key"></i> Added planet</span></div>
+          </figure>
+          <figure>
+            <figcaption class="playground-curve-caption">Light curve <span id="planet-readout" class="curve-readout"></span></figcaption>
+            <div id="planet-curve" role="img" aria-label="Trial light curve and simulated brightness measurements. Shading marks the planet signal."></div>
+            <div class="legend"><span><i class="line"></i> Trial fit</span><span><i class="point"></i> Simulated measurements</span><span><i class="anomaly-key"></i> Planet signal</span></div>
+          </figure>
+          <figure>
+            <figcaption>Planet likelihood slice</figcaption>
+            <div id="planet-likelihood"></div>
+            <p class="footnote">The ring marks the trial planet. The surface follows the planet position-angle slider.</p>
+          </figure>
+        </div>
+        <p class="footnote">The binary and source trajectory are fixed. Planet separation s<sub>p</sub> is measured from the primary in units of the binary’s Einstein radius. The mass ratio q<sub>p</sub> is relative to the primary, and φ<sub>p</sub> is measured counterclockwise from the binary axis.</p>
+      </section>
+      <section class="playground-outro" aria-labelledby="playground-benchmark-title">
+        <h3 id="playground-benchmark-title">From the playground to the benchmark</h3>
+        <p class="binary-intro">Superposition is not universal. When multiple comparable-mass stars interact, the caustic network couples nonlinearly as a whole and sequential decomposition breaks down. As the number of lens bodies grows, blind global parameter search quickly becomes intractable—finding the global minimum requires using features in the light curve and residuals to guide where to search.</p>
+        <p class="binary-intro">The leaderboard spans this progression along two axes:</p>
+        <ul class="playground-axes">
+          <li><strong>One at a time</strong> gives two hours and four CPU cores per event.
+            <ul>
+              <li><strong>Tier 1 (3–4 lenses)</strong> covers three stars, two stars with a planet, and three stars with a planet.</li>
+              <li><strong>Tier 2 (6–7 lenses)</strong> scales to five- and six-star systems with a planet, where strong multi-star coupling makes the inverse problem substantially harder.</li>
+            </ul>
+          </li>
+          <li><strong>Batch</strong> gives four hours in one session to model 100 events.
+            <ul>
+              <li><strong>Tier 1 (2 lenses)</strong> measures scalable binary-lens fitting.</li>
+              <li><strong>Tier 2 (4 lenses)</strong> tests whether a model can automate multi-lens fitting at survey scale under a fixed compute budget.</li>
+            </ul>
+          </li>
+        </ul>
+      </section>
+    </section>
+    <div class="benchmark-grid" id="benchmark-view">
+      <section id="leaderboard" aria-labelledby="board-title">
+        <div class="board-head">
+          <h2 id="board-title">Leaderboard</h2>
+        </div>
+        <div id="tier-one-filter" role="group" aria-label="One at a time · Tier 1 event groups" hidden>
+          <button type="button" data-id="combined-abc" aria-pressed="false">All <span>40</span></button>
+          <button type="button" data-id="planet-removed" aria-pressed="false">3 stars <span>01–10</span></button>
+          <button type="button" data-id="triple" aria-pressed="false">2 stars + 1 planet <span>11–30</span></button>
+          <button type="button" data-id="single" aria-pressed="false">3 stars + 1 planet <span>31–40</span></button>
+        </div>
+        <div class="board-settings">
+          <p id="board-note" class="footnote"></p>
+          <div id="solve-limit" role="group" aria-labelledby="solve-limit-label">
+            <span id="solve-limit-label">Solve at Δχ² &lt;</span>
+            <button type="button" value="1" aria-pressed="false">1</button>
+            <button type="button" value="4" aria-pressed="true">4</button>
+            <button type="button" value="25" aria-pressed="false">25</button>
+          </div>
+        </div>
+        <p id="event-ranges" class="subheading" hidden></p>
+        <div id="board" role="region" aria-label="Leaderboard event table" aria-describedby="event-ranges">Loading leaderboard…</div>
+        <div id="result-key" aria-label="Event outcomes"></div>
+      </section>
+      <section id="explorer" aria-label="Event figures">
+        <figure class="light-curve" aria-label="Selected event light curve">
+          <figcaption class="curve-heading">
+            <div class="event-summary" aria-live="polite">
+              <span id="plot-event"></span> · <strong id="plot-model"></strong> · <span id="plot-result"></span>
+            </div>
+            <span class="legend">
+              <span><i class="point"></i> Photometry</span>
+              <span id="fit-legend"><i class="line"></i> Submitted fit</span>
+            </span>
+          </figcaption>
+          <div id="curve" role="img"></div>
+          <div id="difference-legend" class="legend" hidden><span><i class="point"></i> Observed − submitted fit</span><span><i class="line difference"></i> Best fit − submitted fit</span></div>
+          <p id="plot-note" class="footnote" aria-live="polite"></p>
+        </figure>
+        <div class="event-tab-bar">
+          <div id="event-tabs" role="tablist" aria-label="Event plots">
+            <button id="caustic-tab" role="tab" type="button" aria-selected="true" aria-controls="caustics">Caustic geometry</button>
+            <button id="history-tab" role="tab" type="button" aria-selected="false" aria-controls="score-history" tabindex="-1">Δχ² vs time</button>
+          </div>
+          <button id="enlarge-maps" class="text-action" type="button" aria-haspopup="dialog" disabled>Enlarge maps</button>
+        </div>
+        <section id="caustics" role="tabpanel" aria-labelledby="caustic-tab" tabindex="0">
+          <p id="map-status" role="status" class="footnote">Loading maps…</p>
+          <div class="caustic-pair">
+            <figure>
+              <figcaption>Injected model</figcaption>
+              <div id="caustic-truth" role="img"></div>
+              <p id="truth-outside" class="footnote" hidden></p>
+            </figure>
+            <figure>
+              <figcaption>Submitted fit</figcaption>
+              <div id="caustic-fit" role="img"></div>
+              <p id="fit-outside" class="footnote" hidden></p>
+              <p id="caustic-missing" class="footnote" hidden>No verified fit was submitted for this event.</p>
+            </figure>
+          </div>
+          <p class="footnote">Lens labels give q, the mass relative to the most massive lens in that map. Edge arrows point toward lenses outside the frame. Both maps use the same scale in days of source travel.</p>
+        </section>
+        <section id="score-history" role="tabpanel" aria-labelledby="history-tab" tabindex="0" hidden>
+          <div id="history-plot" role="img" aria-describedby="history-note"></div>
+          <div id="history-legend" class="legend"></div>
+          <p id="history-note" class="footnote">Each line starts at the first verified fit and steps down when the model improves it. The vertical axis uses a symmetric log scale. The dotted line marks the solve threshold at Δχ² = <span data-solve-limit>4</span>.</p>
+        </section>
+      </section>
+      <div class="below-board">
+        <section id="comparison" aria-label="Compare models">
+          <div id="comparison-tabs" role="tablist" aria-label="Model comparison charts">
+            <button id="ranking-tab" role="tab" type="button" aria-selected="true" aria-controls="final-ranking">Final ranking</button>
+            <button id="progress-tab" role="tab" type="button" aria-selected="false" aria-controls="score-over-time" tabindex="-1">Score over time</button>
+          </div>
+          <section id="final-ranking" role="tabpanel" aria-labelledby="ranking-tab" tabindex="0">
+            <div id="ranking-plot" class="score-bars-plot"></div>
+            <p id="ranking-note" class="footnote"></p>
+            <p id="score-uncertainty-note" class="footnote" hidden></p>
+          </section>
+          <section id="score-over-time" role="tabpanel" aria-labelledby="progress-tab" tabindex="0" hidden>
+            <div id="progress-plot" role="img" aria-describedby="progress-note"></div>
+            <div id="progress-legend" class="legend"></div>
+            <p id="progress-note" class="footnote"></p>
+          </section>
+        </section>
+        <section id="method" class="method" aria-labelledby="method-title">
+          <h2 id="method-title">Method</h2>
+          <div>
+            <h3 id="method-name"></h3>
+            <p id="protocol" class="subheading"></p>
+            <p id="task"></p>
+            <p id="grading"></p>
+            <p id="cohort"></p>
+          </div>
+        </section>
+      </div>
+    </div>
+    <dialog id="map-dialog" aria-labelledby="map-dialog-title">
+      <div class="figure-heading"><h3 id="map-dialog-title"></h3>
+        <form method="dialog"><button class="text-action">Close</button></form>
+      </div>
+      <div class="caustic-pair"></div>
+      <p class="footnote">Lens labels give q = M / M<sub>max</sub>. Edge arrows point toward lenses outside the frame.</p>
+    </dialog>
+  </main>
+  <footer><div class="wrap"><span>© 2026 Keming Zhang</span><a href="#title">Back to top ↑</a></div></footer>
+</body>
+</html>
