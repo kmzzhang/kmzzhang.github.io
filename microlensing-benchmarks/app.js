@@ -34,7 +34,7 @@ const protocols = {
     note: "Select an event cell to inspect its fit. Median solve time uses solved events only."
   },
   "combined-abc": {
-    tab: "Tier 1 · 3–4 lenses", title: "Three- and four-lens benchmark",
+    tab: "Tier 1 · 3–4 lens masses", title: "Three- and four-lens benchmark",
     summary: "40 events · 4 CPU cores and 2 hours per event",
     task: "Each light curve has 720 observations of a single source across 40 three- and four-lens events. Models could fit two to four point masses.",
     grading: independentGrading,
@@ -43,7 +43,7 @@ const protocols = {
     jackknife: true
   },
   "higher-lens": {
-    tab: "Tier 2 · 6–7 lenses", title: "Five or six stars and a planet",
+    tab: "Tier 2 · 6–7 lens masses", title: "Five or six stars and a planet",
     summary: "20 events · 4 CPU cores and 2 hours per event",
     ranges: "01–10 · 5 stars + 1 planet / 11–20 · 6 stars + 1 planet",
     compositions: {"6l1s": "5 stars + 1 planet", "7l1s": "6 stars + 1 planet"},
@@ -53,7 +53,7 @@ const protocols = {
     note: "Select an event cell to inspect its fit. Median solve time uses solved events only."
   },
   "binary-batch": {
-    tab: "Batch · 2 lenses", title: "Two lenses, shared batch", batchMinutes: 240,
+    tab: "Batch · 2 lens masses", title: "Two lens masses, shared batch", batchMinutes: 240,
     summary: "100 events · 4 hours for the full batch · 4 CPU cores",
     task: "Each model received the same 100 two-lens single-source light curves in one session and could allocate the four-hour budget freely across events, fitting two static point masses per event.",
     grading: batchGrading,
@@ -61,7 +61,7 @@ const protocols = {
     note: "Select an event cell to inspect its fit. Score averages 25 / (25 + Δχ²) across all 100 events."
   },
   batch: {
-    tab: "Batch · 4 lenses", title: "Four lenses, shared batch", batchMinutes: 240,
+    tab: "Batch · 4 lens masses", title: "Four lens masses, shared batch", batchMinutes: 240,
     summary: "100 events · 4 hours for the full batch · 4 or 24 CPU cores",
     task: "Each model received the same 100 four-lens single-source light curves in one session and could allocate the four-hour budget freely across events, updating fits at any point.",
     grading: batchGrading,
