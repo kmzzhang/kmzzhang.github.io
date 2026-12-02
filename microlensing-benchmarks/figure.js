@@ -39,6 +39,13 @@ function extent(values) {
   return [low - pad, high + pad];
 }
 
+function node(tag, text, cls) {
+  const out = document.createElement(tag);
+  if (text !== undefined) out.textContent = text;
+  if (cls) out.className = cls;
+  return out;
+}
+
 function svgElement(name, attrs) {
   const element = document.createElementNS("http://www.w3.org/2000/svg", name);
   for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
@@ -96,7 +103,7 @@ function plotAxis(target, {xlim, ylim, xTitle, yTitle, aspect, yCount = 5, verti
   return {field, x, y, line, dots, photometry};
 }
 
-function renderScoreHistory(target, legend, models, histories, eventId, limit, batchMinutes) {
+function renderScoreHistory(target, legend, models, histories, eventId, limit = null, batchMinutes) {
   target.replaceChildren();
   legend.replaceChildren();
   target.setAttribute("aria-label", "Best verified Δχ² over time for all participants on Event " + eventId);
@@ -104,9 +111,10 @@ function renderScoreHistory(target, legend, models, histories, eventId, limit, b
   // Keep zero visible while spanning orders of magnitude.
   const scale = delta => Math.sign(delta) * Math.log10(1 + Math.abs(delta) / .3);
   const deltas = Object.values(histories).flat().map(point => point[1]);
-  const low = Math.min(0, ...deltas), high = Math.max(limit, ...deltas);
-  const marks = low <= -1 ? [-1, 0, limit] : [0, limit];
-  for (let value = 100; value <= high; value *= 10) marks.push(value);
+  const low = Math.min(0, ...deltas), high = Math.max(limit ?? 0, ...deltas);
+  const marks = low <= -1 ? [-1, 0] : [0];
+  if (limit !== null) marks.push(limit);
+  for (let value = limit === null ? 1 : 100; value <= high; value *= 10) marks.push(value);
   const compact = new Intl.NumberFormat("en-US", {notation: "compact"});
   const panel = plotAxis(target, {
     xlim: [0, deadline], ylim: [scale(high) + .12, scale(low) - .12],
@@ -115,7 +123,7 @@ function renderScoreHistory(target, legend, models, histories, eventId, limit, b
     xTicks: [0, 1, 2, 3, 4].map(i => ({value: i * deadline / 4, text: String(i * deadline / 4)})),
     yTicks: marks.map(delta => ({value: scale(delta), text: compact.format(delta)}))
   });
-  panel.line([[0, scale(limit)], [deadline, scale(limit)]], "solve-threshold");
+  if (limit !== null) panel.line([[0, scale(limit)], [deadline, scale(limit)]], "solve-threshold");
   for (const model of models) {
     const checkpoints = histories[model.key];
     const duplicate = models.some(other => other.key !== model.key && other.name === model.name);
@@ -251,28 +259,33 @@ function renderScoreBars(target, models, eventCount, showJackknife = false) {
   target.replaceChildren(axis, bars);
 }
 
-function renderLightCurve(target, event, fit, description) {
+function renderLightCurve(target, event, fit, description, options = {}) {
   const {time, observed, sigma, referenceResidual} = event;
-  const xlim = [time[0], time.at(-1)];
+  const xlim = options.xlim ?? [time[0], time.at(-1)];
   const submitted = fit ? observed.map((m, i) => m - fit.residual[i] * sigma[i]) : [];
   const asSeries = values => values.map((v, i) => [time[i], v]);
   target.replaceChildren();
   target.setAttribute("aria-label", description);
-  const upper = plotAxis(target, {xlim, ylim: extent(observed.concat(submitted)), yTitle: "Magnitude",
-    xTitle: fit ? "" : "Time (days)", aspect: fit ? 2.75 : 2.12});
-  upper.photometry(asSeries(observed), 4.5);
+  const project = points => options.toY ? points.map(([t, value]) => [t, options.toY(value)]) : points;
+  const brightnessAxis = options.upperAxis ?? {ylim: options.ylim ?? extent(observed.concat(submitted)), yTitle: "Magnitude"};
+  const upper = plotAxis(target, {xlim, ...brightnessAxis, xTitle: fit ? "" : "Time (days)",
+    aspect: options.compact ? 1.7 : fit ? 2.75 : 2.12, yCount: options.compact ? 3 : 5});
+  upper.photometry(project(asSeries(observed)), options.compact ? 2.3 : 4.5);
   if (!fit) return;
-  upper.line(asSeries(submitted), "submitted");
+  for (const line of options.lines ?? [{points: asSeries(submitted), cls: "submitted"}]) {
+    upper.line(project(line.points), line.cls);
+  }
 
-  const bestMinusSubmitted = fit.residual.map((r, i) => r - referenceResidual[i]);
-  const ylim = extent(fit.residual.concat(bestMinusSubmitted, 0)).reverse();
-  const lower = plotAxis(target, {xlim, ylim, xTitle: "Time (days)", yTitle: "Residual (σ)", aspect: 7.2, yCount: 3});
+  const bestMinusSubmitted = referenceResidual ? fit.residual.map((r, i) => r - referenceResidual[i]) : [];
+  const ylim = options.residualLimits ?? extent(fit.residual.concat(bestMinusSubmitted, 0)).reverse();
+  const lower = plotAxis(target, {xlim, ylim, xTitle: "Time (days)", yTitle: "Residual (σ)", aspect: options.compact ? 3.8 : 7.2, yCount: 3,
+    xTicks: ticks(xlim, options.compact ? 3 : 6)});
   lower.line([[xlim[0], 0], [xlim[1], 0]], "trajectory");
-  lower.photometry(asSeries(fit.residual), 4);
-  lower.line(asSeries(bestMinusSubmitted), "submitted residual");
+  lower.photometry(asSeries(fit.residual), options.compact ? 2 : 4);
+  if (bestMinusSubmitted.length) lower.line(asSeries(bestMinusSubmitted), "submitted residual");
 }
 
-function renderCausticMap(target, data, time, side, description) {
+function renderCausticMap(target, data, time, side, description, {directionArrow = false} = {}) {
   const start = time[0], end = time.at(-1), span = end - start;
   const xlim = [start - .035 * span, end + .035 * span], ylim = [.38 * span, -.38 * span];
   target.replaceChildren();
@@ -282,6 +295,13 @@ function renderCausticMap(target, data, time, side, description) {
   const cls = side === "truth" ? "injected" : "submitted";
   panel.line([[start, 0], [end, 0]], "trajectory");
   for (const loop of data.loops) panel.line(loop, cls);
+  if (directionArrow) {
+    const arrow = node("span", undefined, "source-direction");
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.style.left = 100 * panel.x(end) + "%";
+    arrow.style.top = 100 * panel.y(0) + "%";
+    panel.field.append(arrow);
+  }
   const outside = [];
   for (const [a, b, mass, q] of data.lenses) {
     const x = panel.x(a), y = panel.y(b);

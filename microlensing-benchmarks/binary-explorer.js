@@ -372,7 +372,7 @@ function createBinaryExplorer() {
     setSliders(data.start);
     await draw(readSliders(), ++drawVersion);
     el("binary-data").hidden = false;
-    loadEventData("playground-likelihood-v1", "13").then(async illustration => {
+    loadEventData("playground-likelihood-v1", "14").then(async illustration => {
       const bytes = await inflatePlaygroundData(illustration.binary);
       const target = el("binary-likelihood");
       const cells = data.logS.length * data.logQ.length;
@@ -399,7 +399,7 @@ function createBinaryExplorer() {
     if (loading) return;
     status.textContent = "Loading playground…";
     status.hidden = false;
-    loading = loadEventData("binary-explorer-v2", "3").then(prepare).catch(error => {
+    loading = loadEventData("binary-explorer-v2", "5").then(prepare).catch(error => {
       loading = null;
       status.textContent = "Could not load the playground. Reopen this tab to retry.";
       console.error("Could not load the playground", error);

@@ -5,15 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://kmzzhang.github.io/microlensing-benchmarks/">
   <title>Microlensing Benchmark · Keming Zhang</title>
   <meta name="description" content="Evaluating AI agents on recovering a lens system from its light curve—a nonlinear inverse problem with a known forward model and a rugged fitting landscape with many local minima, scaled up to seven lenses.">
   <link rel="shortcut icon" href="/assets/img/profile.jpg">
   <link rel="stylesheet" href="style.css?v=31791872">
   <script src="scores.js?v=18684f5a" defer></script>
   <script src="progress.js?v=79b076a0" defer></script>
-  <script src="figure.js?v=d1a94d92" defer></script>
-  <script src="binary-explorer.js?v=01b3f7e5" defer></script>
-  <script src="app.js?v=21e3187f" defer></script>
+  <script src="figure.js?v=7296da5b" defer></script>
+  <script src="binary-explorer.js?v=c185a7ec" defer></script>
+  <script src="app.js?v=8a212d13" defer></script>
 </head>
 <body>
   <header class="mast">
@@ -28,7 +29,8 @@
     <section class="hero" aria-labelledby="title">
       <h1 id="title">Microlensing Benchmark (preview)</h1>
       <p>Evaluating AI agents on recovering a lens system from its light curve: a nonlinear inverse problem with a known forward model and a rugged fitting landscape with many local minima.</p>
-      <p>New to microlensing? Start in the <a href="#binary-explorer">Playground</a> to try fitting a light curve yourself.</p>
+      <p>Try fitting a light curve yourself in the <a href="#binary-explorer">Playground</a>.</p>
+      <p><a href="/notes/microlensing-benchmarks/">How can completely different lens configurations produce nearly identical light curves?</a></p>
     </section>
     <div id="benchmarks" class="tabs" role="group" aria-label="Choose a benchmark or playground">
       <div class="intro-group" role="group" aria-labelledby="intro-label">
@@ -50,7 +52,7 @@
       <h2 id="binary-explorer-title">Gravitational microlensing</h2>
       <p class="binary-intro">As a background star moves behind foreground stars or planets, their gravity bends its light and temporarily brightens it. With two or more lenses, sharp brightness spikes occur whenever the source crosses closed high-magnification curves called caustics. Small changes in lens geometry reshape those caustics and shift the crossings, creating a rugged χ² surface full of deep local minima—even for the two-lens case below, before scaling to the 3–7 lens systems on the leaderboard.</p>
       <h3 class="binary-example-heading">Two-body lens: a binary star system</h3>
-      <p class="subheading">Adjust the lens separation s, mass ratio q, trajectory angle α, and impact parameter u<sub>0</sub> to match the simulated brightness measurements and bring χ² / N close to 1.</p>
+      <p class="subheading">This is the binary star and source trajectory used in the planet example below. Move the sliders to see how changing the separation s, mass ratio q, trajectory angle α, or impact parameter u<sub>0</sub> changes the fit.</p>
       <p id="binary-status" role="status" hidden></p>
       <div id="binary-data" hidden>
         <div class="binary-controls">

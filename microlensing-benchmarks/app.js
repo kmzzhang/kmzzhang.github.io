@@ -71,12 +71,6 @@ const protocols = {
 };
 
 const el = (id) => document.getElementById(id);
-function node(tag, text, cls) {
-  const out = document.createElement(tag);
-  if (text !== undefined) out.textContent = text;
-  if (cls) out.className = cls;
-  return out;
-}
 function median(values) {
   if (!values.length) return null;
   const sorted = [...values].sort((a, b) => a - b);
