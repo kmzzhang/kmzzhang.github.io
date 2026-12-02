@@ -68,6 +68,14 @@ function plotAxis(target, {xlim, ylim, xTitle, yTitle, aspect, yCount = 5, verti
     // Round caps on zero-length segments keep markers circular at every aspect ratio.
     path(points.map(([a, b]) => "M" + project(a, b) + "h0").join(""), cls + " dots", diameter);
   }
+  function photometry(points, diameter) {
+    // Percentage centers follow the plot, while radii use CSS pixels at every aspect ratio.
+    const layer = svgElement("svg", {class: "photometry", "aria-hidden": "true"});
+    for (const [a, b] of points) {
+      layer.append(svgElement("circle", {cx: 100 * x(a) + "%", cy: 100 * y(b) + "%", r: diameter / 2}));
+    }
+    svg.before(layer);
+  }
   for (const tick of yTicks) {
     const label = node("span", tick.text, "plot-y-tick");
     label.style.top = (100 * y(tick.value)) + "%";
@@ -85,7 +93,7 @@ function plotAxis(target, {xlim, ylim, xTitle, yTitle, aspect, yCount = 5, verti
   axis.append(field);
   if (xTitle) axis.append(node("div", xTitle, "plot-x-title"));
   target.append(axis);
-  return {field, x, y, line, dots};
+  return {field, x, y, line, dots, photometry};
 }
 
 function renderScoreHistory(target, legend, models, histories, eventId, limit, batchMinutes) {
@@ -252,7 +260,7 @@ function renderLightCurve(target, event, fit, description) {
   target.setAttribute("aria-label", description);
   const upper = plotAxis(target, {xlim, ylim: extent(observed.concat(submitted)), yTitle: "Magnitude",
     xTitle: fit ? "" : "Time (days)", aspect: fit ? 2.75 : 2.12});
-  upper.dots(asSeries(observed), "photometry", 3.1);
+  upper.photometry(asSeries(observed), 4.5);
   if (!fit) return;
   upper.line(asSeries(submitted), "submitted");
 
@@ -260,7 +268,7 @@ function renderLightCurve(target, event, fit, description) {
   const ylim = extent(fit.residual.concat(bestMinusSubmitted, 0)).reverse();
   const lower = plotAxis(target, {xlim, ylim, xTitle: "Time (days)", yTitle: "Residual (σ)", aspect: 7.2, yCount: 3});
   lower.line([[xlim[0], 0], [xlim[1], 0]], "trajectory");
-  lower.dots(asSeries(fit.residual), "photometry", 2.7);
+  lower.photometry(asSeries(fit.residual), 4);
   lower.line(asSeries(bestMinusSubmitted), "submitted residual");
 }
 

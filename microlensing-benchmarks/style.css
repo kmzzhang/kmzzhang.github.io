@@ -441,8 +441,8 @@ footer a { color: inherit; }
 .plot-field > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; fill: none; }
 .plot-field .gridline { stroke: var(--divider); stroke-width: .7; }
 .plot-field .trajectory { stroke: var(--muted); stroke-width: .8; stroke-dasharray: 4 3; }
-.plot-field .photometry, .plot-field .injected { stroke: var(--photometry); }
-.plot-field .photometry { opacity: .72; }
+.plot-field .injected { stroke: var(--photometry); }
+.plot-field > svg.photometry { fill: var(--photometry); opacity: .88; pointer-events: none; }
 .plot-field .submitted { stroke: var(--submitted); }
 .plot-field :is(.submitted, .injected):not(.dots) { stroke-width: 1.5; stroke-linejoin: round; }
 .plot-field .submitted.residual { stroke-width: 1.1; }

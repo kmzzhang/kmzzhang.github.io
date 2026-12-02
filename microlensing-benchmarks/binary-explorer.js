@@ -218,7 +218,7 @@ function renderPlanetIllustration(data) {
       x: anomalyStart, y: 0, width: anomalyEnd - anomalyStart, height: 1000, class: "planet-anomaly"
     }));
     curve.line(time.map((epoch, index) => [epoch, fitted[index]]), "submitted");
-    curve.dots(photometry, "photometry", 3.4);
+    curve.photometry(photometry, 5);
     linkCursor(map, curve, track, fitted, causticIntersections(trial.caustics, track));
   }
 
@@ -314,7 +314,7 @@ function createBinaryExplorer() {
       curveLimits = curveLimits ? [Math.min(curveLimits[0], limits[0]), Math.max(curveLimits[1], limits[1])] : limits;
       const curve = plotAxis(curveTarget, {xlim: [first, last], ylim: curveLimits,
         xTitle: "Time (days)", yTitle: "Magnitude", aspect: playgroundMapLimits.aspect});
-      curve.dots(photometry, "photometry", 3.4);
+      curve.photometry(photometry, 5);
       curve.line(time.map((epoch, i) => [epoch, fitted[i]]), "submitted");
 
       mapTarget.replaceChildren();
