@@ -363,6 +363,7 @@ footer a { color: inherit; }
 .legend .legend-detail { display: block; font: inherit; }
 :is(#history-legend, #progress-legend) i { grid-column: 1; grid-row: 1; margin-top: .7em; }
 :is(#history-plot, #progress-plot) .plot-field { min-height: 11rem; }
+.plot-series.astra63 { --series-color: light-dark(#a53870, #e99bc5); }
 .plot-series.astra62 { --series-color: light-dark(#1464a0, #70bef5); }
 .plot-series.astra62-4cores { --series-color: light-dark(#007e82, #56cbd0); }
 .plot-series.fable52-max { --series-color: light-dark(#956007, #f2c46b); }

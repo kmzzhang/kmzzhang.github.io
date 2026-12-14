@@ -49,7 +49,7 @@ const protocols = {
     compositions: {"6l1s": "5 stars + 1 planet", "7l1s": "6 stars + 1 planet"},
     task: "Each light curve has 720 observations of a single source. Models could fit two to six point masses for events 01–10 and two to seven for events 11–20.",
     grading: independentGrading,
-    cohort: "Evaluated on GPT-6.2 Astra, which saturated Tier 1.",
+    cohort: "GPT-6.3 Astra and GPT-6.2 Astra each ran all 20 events at xhigh reasoning effort.",
     note: "Select an event cell to inspect its fit. Median solve time uses solved events only."
   },
   "binary-batch": {
