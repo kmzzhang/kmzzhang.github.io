@@ -190,7 +190,8 @@ thead { border-bottom: 1px solid color-mix(in srgb, var(--text) 30%, var(--bg));
 #board tr.chosen .model { color: var(--accent); }
 .model { font-size: .95rem; }
 .config { display: block; color: var(--muted); font-size: .77rem; font-weight: 400; }
-.solves-col { text-align: center; white-space: nowrap; }
+.auc-col, .metric-col, .solves-col { text-align: center; }
+.solves-col { white-space: nowrap; }
 td.solves-col { font-weight: 500; }
 .cutoff { display: block; color: var(--muted); font-size: .72rem; font-weight: 400; white-space: nowrap; }
 .sort-button { border: 0; background: none; padding: 0; font: inherit; white-space: nowrap; }
@@ -198,9 +199,11 @@ td.solves-col { font-weight: 500; }
 th[aria-sort] .sort-button::after { font-size: .75em; margin-left: .12rem; }
 th[aria-sort="ascending"] .sort-button::after { content: "↑"; }
 th[aria-sort="descending"] .sort-button::after { content: "↓"; }
-.score-meter {
-  display: block; height: .25rem; margin-top: .15rem; border-radius: 2px;
-  background: linear-gradient(to right, var(--accent) var(--fill), var(--divider) var(--fill));
+th.auc-col { font-size: .95rem; font-weight: 700; }
+td.auc-col { font-size: 1.05rem; font-weight: 600; line-height: 1.2; }
+.score-value {
+  display: block; padding: .25rem 0; border-radius: 4px;
+  background: linear-gradient(to right, light-dark(#dbede1, #315541) var(--fill, 0%), transparent var(--fill, 0%));
 }
 .num { font-size: .93rem; }
 .matrix, .matrix-heading { white-space: nowrap; }
@@ -273,8 +276,8 @@ footer a { color: inherit; }
 }
 #board :is(th, td):first-child { width: var(--model-col); left: 0; }
 #board .auc-col { width: var(--auc-col); left: var(--model-col); }
-#board .solves-col { width: var(--solved-col); left: calc(var(--model-col) + var(--auc-col)); }
-#board .metric-col { width: var(--metric-col); left: calc(var(--model-col) + var(--auc-col) + var(--solved-col)); }
+#board .metric-col { width: var(--metric-col); left: calc(var(--model-col) + var(--auc-col)); }
+#board .solves-col { width: var(--solved-col); left: calc(var(--model-col) + var(--auc-col) + var(--metric-col)); }
 #board td.metric-col { white-space: nowrap; }
 #board .half-col { width: var(--half-col); left: calc(var(--model-col) + var(--solved-col) + var(--metric-col)); }
 #board td.half-col { white-space: nowrap; }

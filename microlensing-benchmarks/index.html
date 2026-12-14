@@ -9,12 +9,12 @@
   <title>Microlensing Benchmark · Keming Zhang</title>
   <meta name="description" content="Evaluating AI agents on recovering a lens system from its light curve—a nonlinear inverse problem with a known forward model and a rugged fitting landscape with many local minima, scaled up to seven lenses.">
   <link rel="shortcut icon" href="/assets/img/profile.jpg">
-  <link rel="stylesheet" href="style.css?v=260408f5">
+  <link rel="stylesheet" href="style.css?v=ed2162f1">
   <script src="scores.js?v=5fc7df25" defer></script>
   <script src="progress.js?v=1d3e408e" defer></script>
   <script src="figure.js?v=7296da5b" defer></script>
   <script src="binary-explorer.js?v=c185a7ec" defer></script>
-  <script src="app.js?v=54f7affc" defer></script>
+  <script src="app.js?v=202f3f31" defer></script>
 </head>
 <body>
   <header class="mast">
@@ -39,13 +39,13 @@
       </div>
       <div class="tier-group" role="group" aria-labelledby="individual-label">
         <span id="individual-label" class="tier-label">One at a time</span>
-        <button type="button" data-id="combined-abc" aria-pressed="false">Tier 1 <span>3–4 lens masses</span></button>
-        <button type="button" data-id="higher-lens" aria-pressed="false">Tier 2 <span>6–7 lens masses</span></button>
+        <button type="button" data-id="combined-abc" aria-pressed="false">Hard <span>3–4 lens masses</span></button>
+        <button type="button" data-id="higher-lens" aria-pressed="false">Harder <span>6–7 lens masses</span></button>
       </div>
       <div class="tier-group" role="group" aria-labelledby="batch-label">
         <span id="batch-label" class="tier-label">Batch</span>
-        <button type="button" data-id="binary-batch" aria-pressed="false">Tier 1 <span>2 lens masses</span></button>
-        <button type="button" data-id="batch" aria-pressed="false">Tier 2 <span>4 lens masses</span></button>
+        <button type="button" data-id="binary-batch" aria-pressed="false">Medium <span>2 lens masses</span></button>
+        <button type="button" data-id="batch" aria-pressed="false">Hard <span>4 lens masses</span></button>
       </div>
     </div>
     <section id="binary-explorer" aria-labelledby="binary-explorer-title" hidden>
@@ -143,14 +143,14 @@
         <ul class="playground-axes">
           <li><strong>One at a time</strong> gives two hours and four CPU cores per event.
             <ul>
-              <li><strong>Tier 1 (3–4 lens masses)</strong> covers three stars, two stars with a planet, and three stars with a planet.</li>
-              <li><strong>Tier 2 (6–7 lens masses)</strong> scales to five- and six-star systems with a planet, where strong multi-star coupling makes the inverse problem substantially harder.</li>
+              <li><strong>Hard (3–4 lens masses)</strong> covers three stars, two stars with a planet, and three stars with a planet.</li>
+              <li><strong>Harder (6–7 lens masses)</strong> scales to five- and six-star systems with a planet, where strong multi-star coupling makes the inverse problem substantially harder.</li>
             </ul>
           </li>
           <li><strong>Batch</strong> gives four hours in one session to model 100 events.
             <ul>
-              <li><strong>Tier 1 (2 lens masses)</strong> measures scalable binary-lens fitting.</li>
-              <li><strong>Tier 2 (4 lens masses)</strong> tests whether a model can automate multi-lens fitting at survey scale under a fixed compute budget.</li>
+              <li><strong>Medium (2 lens masses)</strong> measures scalable binary-lens fitting.</li>
+              <li><strong>Hard (4 lens masses)</strong> tests whether a model can automate multi-lens fitting at survey scale under a fixed compute budget.</li>
             </ul>
           </li>
         </ul>
@@ -161,7 +161,7 @@
         <div class="board-head">
           <h2 id="board-title">Leaderboard</h2>
         </div>
-        <div id="tier-one-filter" role="group" aria-label="One at a time · Tier 1 event groups" hidden>
+        <div id="tier-one-filter" role="group" aria-label="One at a time · Hard event groups" hidden>
           <button type="button" data-id="combined-abc" aria-pressed="false">All <span>40</span></button>
           <button type="button" data-id="planet-removed" aria-pressed="false">3 stars <span>01–10</span></button>
           <button type="button" data-id="triple" aria-pressed="false">2 stars + 1 planet <span>11–30</span></button>

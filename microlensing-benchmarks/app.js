@@ -34,7 +34,7 @@ const protocols = {
     note: "Select an event cell to inspect its fit. Median solve time uses solved events only."
   },
   "combined-abc": {
-    tab: "Tier 1 · 3–4 lens masses", title: "Three- and four-lens benchmark",
+    tab: "Hard · 3–4 lens masses", title: "Three- and four-lens benchmark",
     summary: "40 events · 4 CPU cores and 2 hours per event",
     task: "Each light curve has 720 observations of a single source across 40 three- and four-lens events. Models could fit two to four point masses.",
     grading: independentGrading,
@@ -43,7 +43,7 @@ const protocols = {
     jackknife: true
   },
   "higher-lens": {
-    tab: "Tier 2 · 6–7 lens masses", title: "Five or six stars and a planet",
+    tab: "Harder · 6–7 lens masses", title: "Five or six stars and a planet",
     summary: "20 events · 4 CPU cores and 2 hours per event",
     ranges: "01–10 · 5 stars + 1 planet / 11–20 · 6 stars + 1 planet",
     compositions: {"6l1s": "5 stars + 1 planet", "7l1s": "6 stars + 1 planet"},
@@ -53,7 +53,7 @@ const protocols = {
     note: "Select an event cell to inspect its fit. Median solve time uses solved events only."
   },
   "binary-batch": {
-    tab: "Batch · 2 lens masses", title: "Two lens masses, shared batch", batchMinutes: 240,
+    tab: "Batch · Medium · 2 lens masses", title: "Two lens masses, shared batch", batchMinutes: 240,
     summary: "100 events · 4 hours for the full batch · 4 CPU cores",
     task: "Each model received the same 100 two-lens single-source light curves in one session and could allocate the four-hour budget freely across events, fitting two static point masses per event.",
     grading: batchGrading,
@@ -61,7 +61,7 @@ const protocols = {
     note: "Select an event cell to inspect its fit. Score averages 25 / (25 + Δχ²) across all 100 events."
   },
   batch: {
-    tab: "Batch · 4 lens masses", title: "Four lens masses, shared batch", batchMinutes: 240,
+    tab: "Batch · Hard · 4 lens masses", title: "Four lens masses, shared batch", batchMinutes: 240,
     summary: "100 events · 4 hours for the full batch · 4 or 24 CPU cores",
     task: "Each model received the same 100 four-lens single-source light curves in one session and could allocate the four-hour budget freely across events, updating fits at any point.",
     grading: batchGrading,
@@ -222,8 +222,8 @@ function renderBoard() {
   board.classList.remove("with-half");
   head.append(heading("Model"),
     sortHeading("Score", "score", "auc-col"),
-    sortHeading("Solved", "solved", "solves-col", solveLimit),
-    heading(isBatch ? "Time to 0.50" : "Median solve", "metric-col"));
+    heading(isBatch ? "Time to 0.50" : "Median solve", "metric-col"),
+    sortHeading("Solved", "solved", "solves-col", solveLimit));
   markSort(table);
   const eventsHeading = heading(undefined, "matrix-heading");
   eventsHeading.append(node("span", "Events"));
@@ -240,21 +240,20 @@ function renderBoard() {
     modelButton.onclick = () => goToEvent(eventId, model.key);
     td.append(modelButton, node("span", model.config, "config"));
     tr.append(td);
-    const score = node("td", model.score?.toFixed(2) ?? "—", "auc-col num");
+    const score = node("td", undefined, "auc-col num");
     score.title = model.finalized.length + " / " + model.rows.length + " events";
+    const scoreValue = node("span", model.score?.toFixed(2) ?? "—", "score-value");
     if (model.score !== null) {
-      const bar = node("span", undefined, "score-meter");
-      bar.style.setProperty("--fill", (100 * model.score) + "%");
-      bar.setAttribute("aria-hidden", "true");
-      score.append(bar);
+      scoreValue.style.setProperty("--fill", (100 * model.score) + "%");
     }
+    score.append(scoreValue);
     const solved = node("td", model.solves + " / " + model.rows.length, "solves-col num");
     const metric = isBatch ? node("td", minutes(model.halfSeconds), "metric-col num")
       : node("td", model.medianSolve, "metric-col num");
     if (isBatch) {
       metric.title = model.halfSeconds === null ? "Score stayed below 0.50" : "First verified checkpoint with batch score at least 0.50";
     }
-    tr.append(score, solved, metric);
+    tr.append(score, metric, solved);
     const grid = node("td", undefined, "matrix");
     for (const event of events) {
       const row = model.rows.find((r) => r.event === event.id);
